@@ -25,6 +25,16 @@ Python dependencies: edit `requirements.in`, then regenerate the lock with pip-t
 
     pip-compile --generate-hashes --allow-unsafe --no-strip-extras --output-file requirements.lock requirements.in
 
+## Versions on 6 December 2026 (v0.6.0)
+
+Moved to the current releases, each hash checked against the release's own
+checksum file before pinning: terraform 1.17.3 (`SHA256SUMS`), Helm 4.3.2 (the
+pin the operator's CI already verified), yq 4.54.3, kustomize 5.8.3, mimirtool
+3.2.7. Kubernetes JSON schemas 1.37.3 (the clusters run 1.37 since 5 December).
+Not moved: trivy stays at 0.76.2 until 0.77.0's Sigstore signature is checked as
+below (from a machine where the Sigstore trust root is reachable);
+kubeconform 0.8.0, gitleaks 8.30.1 and actionlint 1.7.12 are current.
+
 ## trivy: signature verified before pinning
 
 The Trivy ecosystem was compromised in March 2026 (advisory "Trivy ecosystem
@@ -57,15 +67,15 @@ where this chain of trust starts.
 
 ## kustomize: checksum verified before pinning
 
-kustomize v5.8.1 (the version built into kubectl 1.36) builds the overlays a
+kustomize v5.8.3 (current release, 6 December 2026) builds the overlays a
 platform keeps over a vendored upstream manifest, so CI can scan exactly what
 is applied. The release publishes no signature: the SHA-256 in `tools.lock`
 was checked against the release's `checksums.txt` and against an independent
-download of `kustomize_v5.8.1_linux_amd64.tar.gz`.
+download of `kustomize_v5.8.3_linux_amd64.tar.gz`.
 
 ## mimirtool: checksum verified before pinning
 
-mimirtool 3.2.5 (release `mimir-3.2.5`) loads the platform's Prometheus-format
+mimirtool 3.2.7 (release `mimir-3.2.7`) loads the platform's Prometheus-format
 alert rules into Grafana Cloud as Grafana-managed rules, through Grafana's
 `/api/convert/` endpoint with `rules sync --concurrency 1`, as the Grafana
 documentation "Import data source-managed rules to Grafana-managed rules"
