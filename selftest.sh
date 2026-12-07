@@ -37,7 +37,7 @@ check yq-runs "$W/bin/yq" --version
 check trivy-install bash install.sh "$W/trivy-bin" tools.lock trivy
 check trivy-version sh -c "\"$W/trivy-bin/trivy\" --version | grep -qx 'Version: 0.76.2'"
 check kustomize-install bash install.sh "$W/kz-bin" tools.lock kustomize
-check kustomize-version sh -c "\"$W/kz-bin/kustomize\" version | grep -q 'v5.8.1'"
+check kustomize-version sh -c "\"$W/kz-bin/kustomize\" version | grep -q 'v5.8.3'"
 # mimirtool: "version" calls the GitHub API (CheckLatest); "rules lint" runs offline.
 check mimirtool-install bash install.sh "$W/mt-bin" tools.lock mimirtool
 printf 'groups:\n  - name: g\n    rules:\n      - alert: A\n        expr: up == 0\n' > "$W/ok-rules.yaml"
