@@ -13,6 +13,7 @@ Pinned tools and shared verification helpers for the CI of six repositories: [aw
 | `install.sh DEST LOCK [NAME...]` | downloads the named entries of a lock, verifies each SHA-256, installs them in DEST |
 | `install-python.sh DEST REQS` | a venv in DEST with REQS installed, every hash checked |
 | `lib.sh` | `pass`, `check`, `expect_reject`, `same`, `exit_code` and `tag_is`, sourced by the validate scripts |
+| `verify-upstream.sh [LOCK]` | checks the trivy, Helm and cosign pins against what upstream publishes: trivy's Sigstore signature, signer restricted to its own release workflow at the pinned tag; Helm's and cosign's published checksum files. CI runs it on every push and pull request |
 | `selftest.sh` | each helper and installer must accept what it should accept and reject what it should reject, for the reason named |
 
 Run the self-test with `bash selftest.sh` (bash, curl, git, python3 and network access; Linux amd64). CI runs it on every push and pull request, then lints the workflow with the pinned actionlint.
@@ -25,6 +26,15 @@ Python dependencies: edit `requirements.in`, then regenerate the lock with pip-t
 
     pip-compile --generate-hashes --allow-unsafe --no-strip-extras --output-file requirements.lock requirements.in
 
+## Versions on 12 December 2026 (v0.7.0)
+
+trivy 0.77.0 (signature verified, below), Helm 4.3.3, and cosign 3.1.6 as a
+pinned tool. Each pin is now checked against upstream on every CI run, not
+only once by hand when it changes: `verify-upstream.sh`, job `upstream`. That
+job also has to reject a lock with an altered Helm pin. The Helm 4.3.3 hash
+was read from `get.helm.sh`'s own `.sha256sum` file by that job, on the pull
+request that pinned it.
+
 ## Versions on 6 December 2026 (v0.6.0)
 
 Moved to the current releases, each hash checked against the release's own
@@ -36,6 +46,13 @@ below (from a machine where the Sigstore trust root is reachable);
 kubeconform 0.8.0, gitleaks 8.30.1 and actionlint 1.7.12 are current.
 
 ## trivy: signature verified before pinning
+
+Since v0.7.0 the check below runs in CI on every push and pull request
+(`verify-upstream.sh`), with the cosign pinned in `tools.lock`: first run for
+0.77.0 on 2026-12-12, `PASS trivy-sigstore-signature`, archive SHA-256
+`c9504e6ff8184b91e8e7266c84ad8538f76347f1e5488e07cb083855883cd9a6`, equal to the
+release's `trivy_0.77.0_checksums.txt`. The text below is the original manual
+check of 0.76.2.
 
 The Trivy ecosystem was compromised in March 2026 (advisory "Trivy ecosystem
 supply chain temporarily compromised": malicious binary v0.69.4, hijacked tags
