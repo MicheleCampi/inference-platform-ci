@@ -20,3 +20,19 @@ jobs:
         run: bash selftest.sh
       - name: Lint the workflow with the pinned actionlint
         run: bash install.sh "$RUNNER_TEMP/bin" tools.lock actionlint && "$RUNNER_TEMP/bin/actionlint"
+
+  upstream:
+    name: pins checked against upstream (signature, checksum files)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: trivy signed by its own release workflow, Helm and cosign as their releases publish
+        run: bash verify-upstream.sh
+      - name: An altered pin must fail the check
+        run: |
+          awk '$1 == "helm" { $3 = "0" } 1' tools.lock > "$RUNNER_TEMP/bad.lock"
+          if bash verify-upstream.sh "$RUNNER_TEMP/bad.lock" > "$RUNNER_TEMP/bad.log" 2>&1; then
+            echo "::error::an altered Helm pin was accepted"; exit 1
+          fi
+          grep -q 'FAIL helm-get-helm-sh' "$RUNNER_TEMP/bad.log" && echo "rejected as expected"

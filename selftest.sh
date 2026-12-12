@@ -35,7 +35,7 @@ echo "== install.sh and install-python.sh"
 check install-yq bash install.sh "$W/bin" tools.lock yq
 check yq-runs "$W/bin/yq" --version
 check trivy-install bash install.sh "$W/trivy-bin" tools.lock trivy
-check trivy-version sh -c "\"$W/trivy-bin/trivy\" --version | grep -qx 'Version: 0.76.2'"
+check trivy-version sh -c "\"$W/trivy-bin/trivy\" --version | grep -qx 'Version: 0.77.0'"
 check kustomize-install bash install.sh "$W/kz-bin" tools.lock kustomize
 check kustomize-version sh -c "\"$W/kz-bin/kustomize\" version | grep -q 'v5.8.3'"
 # mimirtool: "version" calls the GitHub API (CheckLatest); "rules lint" runs offline.
